@@ -1,0 +1,37 @@
+What is data engineering?
+Data engineering is the discipline of designing, building, and maintaining the systems and pipelines that collect, store, transform, and deliver data reliably. It's the foundation that makes analytics, machine learning, and data-driven products possible. Without it, raw data stays siloed, messy, and unusable.
+
+The core pipeline: how data flows
+1. Sources
+Data originates from many places: relational databases (Postgres, MySQL), event streams (user clicks, app logs), third-party SaaS tools (Salesforce, Stripe, Shopify), IoT sensors, flat files, and web scraping. A data engineer's first job is understanding what exists and where it lives.
+2. Ingestion
+This is the act of moving data from its source into your infrastructure. There are three main patterns: batch (scheduled bulk loads, e.g. nightly), streaming (continuous real-time ingestion via Kafka or Kinesis), and CDC — Change Data Capture — which tracks row-level database changes as they happen and replicates them downstream. Tools here include Airbyte, Fivetran, Debezium, and Kafka Connect.
+3. Storage
+Where data lands and how it's organized. The three main paradigms are the data lake (cheap, schema-flexible object storage like S3 or GCS for raw data), the data warehouse (structured, columnar, query-optimized for analytics — Snowflake, BigQuery, Redshift), and the lakehouse (a modern hybrid that layers warehouse-like capabilities onto a lake using Delta Lake, Iceberg, or Hudi table formats).
+4. Transformation
+Raw ingested data needs to be cleaned, joined, deduped, aggregated, and shaped into something useful. This is where most of the business logic lives. dbt (data build tool) has become the dominant tool for SQL-based transformations inside a warehouse, with modular, version-controlled models. For large-scale or streaming transformations, Apache Spark and Apache Flink are the workhorses. Pandas and Polars cover smaller-scale Python-based transformations.
+5. Serving
+The final layer — transformed data delivered to its consumers. This could be BI dashboards (Tableau, Looker, Metabase), ML feature stores (Feast, Tecton), product applications querying via APIs, or reverse ETL tools (Census, Hightouch) that sync warehouse data back into SaaS tools.
+
+Cross-cutting concerns
+These aren't pipeline stages — they run across everything:
+Orchestration is how you schedule, coordinate, and monitor pipelines end to end. Apache Airflow is the most widely used tool; Prefect, Dagster, and Mage are modern alternatives with better developer experience.
+Data quality means validating that data meets expectations — correct types, no nulls where none are expected, values within range, referential integrity. Great Expectations and dbt tests are common approaches.
+Observability is knowing when something breaks and why — lineage tracking (how data flows from source to model), anomaly detection, and alerting on pipeline failures or data drift. Monte Carlo and Datafold operate in this space.
+Data governance covers ownership, access control, cataloguing (who can see what, what does each field mean), and compliance with regulations like GDPR. Tools include Apache Atlas, Alation, and Collibra.
+Security means encryption at rest and in transit, column-level access control, PII masking, and audit logging.
+
+The main data paradigms
+ETL vs ELT — the classic pattern was Extract, Transform, Load: transform data before landing it. Modern cloud warehouses are cheap and powerful enough that ELT (Extract, Load, Transform — transform after loading) is now the dominant approach, since it keeps raw data available and lets you re-transform without re-ingesting.
+Batch vs streaming — batch processes data in chunks on a schedule; streaming processes it event by event in near-real-time. Most organizations use both. Batch is simpler and cheaper; streaming adds complexity but enables low-latency use cases.
+Data mesh — an architectural philosophy that distributes data ownership to domain teams instead of centralizing it. Each domain owns its own pipelines and data products. Governance becomes federated. It's a response to the bottleneck that centralized data teams create at scale.
+
+Core skills a data engineer needs
+On the technical side: strong SQL, proficiency in Python, understanding of distributed systems, and familiarity with cloud platforms (AWS, GCP, or Azure). Knowledge of data modeling — star schemas, dimensional modeling, normalization — remains essential even in the modern stack.
+On the softer side: understanding what business stakeholders actually need from data, communicating clearly with analysts and ML engineers who consume your pipelines, and thinking carefully about reliability and failure modes.
+
+The modern data stack (at a glance)
+A typical mid-size company today runs something like: Fivetran or Airbyte for ingestion → Snowflake or BigQuery as the warehouse → dbt for transformation → Airflow or Dagster for orchestration → Looker or Metabase for BI. This combination, often called the "modern data stack," has largely replaced custom Hadoop-era infrastructure.
+
+How data engineering relates to adjacent roles
+Data engineers build the pipes; data analysts query and interpret what comes out; data scientists build models on top of curated datasets; ML engineers deploy those models to production. The lines blur, but data engineering is uniquely focused on reliability, scale, and the infrastructure layer rather than on analysis or modeling.
